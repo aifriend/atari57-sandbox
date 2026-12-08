@@ -15,18 +15,18 @@ pyglet==2.0.9
 pygame==2.1.0
 
 # PyTorch
-torch==2.0.1
+torch==2.13.0
 torchsummary==1.5.1
-torchvision==0.15.2
+torchvision==0.28.0
 
 # Tensorboard
 tensorboard==2.13.0
 
 # Utilities
 numpy==1.24.3
-opencv-python==4.8.0.74
+opencv-python==4.8.1.78
 python-snappy==0.6.1
 
 # Coding styles and others
 pre-commit==3.3.2
-black==23.7.0
+black==26.10.1
