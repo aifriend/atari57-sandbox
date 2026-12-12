@@ -13,11 +13,12 @@
 # limitations under the License.
 # ============================================================================
 """Tests for Reinforce."""
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
+from absl.testing import absltest, flagsaver
+
 from deep_rl_zoo.reinforce import run_atari
 
 FLAGS = flags.FLAGS

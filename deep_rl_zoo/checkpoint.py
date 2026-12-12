@@ -13,9 +13,11 @@
 # limitations under the License.
 # ==============================================================================
 """Checkpoint class for Deep RL Zoo."""
-from typing import Mapping, Tuple, Text, Any
 import os
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
+
 import torch
 
 
@@ -90,11 +92,11 @@ class PyTorchCheckpoint:
         self.state.environment_name = environment_name
         self.state.agent_name = agent_name
 
-    def register_pair(self, pair: Tuple[Text, Any]) -> None:
+    def register_pair(self, pair: tuple[str, Any]) -> None:
         """
         Add a pair of (key, item) to internal state so that later we can save as checkpoint.
         """
-        assert isinstance(pair, Tuple)
+        assert isinstance(pair, tuple)
 
         key, item = pair
         self.state[key] = item
@@ -151,7 +153,7 @@ class PyTorchCheckpoint:
     def get_iteration(self) -> int:
         return self.state.iteration
 
-    def _get_states_dict(self) -> Mapping[Text, Any]:
+    def _get_states_dict(self) -> Mapping[str, Any]:
         states_dict = {}
         # Find whatever is available to save, PyTorch models and optimizers need to use state_dict()
         for key, item in self.state.items():

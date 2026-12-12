@@ -14,8 +14,8 @@
 # ==============================================================================
 """Log component for Deep RL Zoo."""
 import collections
-import os
 import csv
+import os
 
 
 class CsvWriter:

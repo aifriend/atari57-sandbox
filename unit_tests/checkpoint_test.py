@@ -12,13 +12,13 @@
 # limitations under the License.
 # ============================================================================
 """Tests for checkpoint.py."""
-from absl import flags
-from absl.testing import absltest
-from absl.testing import parameterized
-from pathlib import Path
-import shutil
 import os
+import shutil
+from pathlib import Path
+
 import torch
+from absl import flags
+from absl.testing import absltest, parameterized
 
 from deep_rl_zoo import checkpoint as checkpoint_lib
 

@@ -14,19 +14,15 @@
 # ==============================================================================
 """Tests trained SAC (for Discrete Action) agent from checkpoint with a policy-greedy actor.
 on classic control tasks like CartPole, MountainCar, or LunarLander, and on Atari."""
-from absl import app
-from absl import flags
-from absl import logging
-import torch
 import numpy as np
+import torch
+from absl import app, flags, logging
+
+from deep_rl_zoo import greedy_actors, gym_env, main_loop
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
 
 # pylint: disable=import-error
-from deep_rl_zoo.networks.policy import ActorCriticMlpNet, ActorCriticConvNet
-from deep_rl_zoo import main_loop
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
-from deep_rl_zoo import gym_env
-from deep_rl_zoo import greedy_actors
-
+from deep_rl_zoo.networks.policy import ActorCriticConvNet, ActorCriticMlpNet
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string(

@@ -19,11 +19,12 @@
 # ==============================================================================
 """Implementing functions and class for curiosity driven exploration."""
 
-from typing import NamedTuple, Dict
+from typing import NamedTuple
+
 import numpy as np
 import torch
-from deep_rl_zoo import base
-from deep_rl_zoo import normalizer
+
+from deep_rl_zoo import base, normalizer
 
 
 class KNNQueryResult(NamedTuple):
@@ -151,7 +152,7 @@ class EpisodicBonusModule:
         self._mask = torch.zeros(self._capacity, dtype=torch.bool, device=self._device)  # Initialize mask
         self._counter = 0
 
-    def update_embedding_network(self, state_dict: Dict) -> None:
+    def update_embedding_network(self, state_dict: dict) -> None:
         """Update embedding network."""
         self._embedding_network.load_state_dict(state_dict)
 
@@ -209,6 +210,6 @@ class RndLifeLongBonusModule:
 
         return normed_int_r_t
 
-    def update_predictor_network(self, state_dict: Dict) -> None:
+    def update_predictor_network(self, state_dict: dict) -> None:
         """Update RND predictor network."""
         self._predictor_network.load_state_dict(state_dict)

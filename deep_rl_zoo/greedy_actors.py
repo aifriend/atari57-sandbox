@@ -18,20 +18,20 @@
 #
 # ==============================================================================
 """Greedy actors for testing and evaluation."""
-from typing import Mapping, Tuple, Text
+from collections.abc import Mapping
+
 import numpy as np
 import torch
 
 # pylint: disable=import-error
 import deep_rl_zoo.types as types_lib
 from deep_rl_zoo import distributions
-from deep_rl_zoo.networks.policy import ImpalaActorCriticNetworkInputs
-from deep_rl_zoo.networks.value import RnnDqnNetworkInputs, NguNetworkInputs, Agent57NetworkInputs
-from deep_rl_zoo.curiosity import EpisodicBonusModule, RndLifeLongBonusModule
 from deep_rl_zoo.agent57.agent import compute_transformed_q
+from deep_rl_zoo.curiosity import EpisodicBonusModule, RndLifeLongBonusModule
+from deep_rl_zoo.networks.policy import ImpalaActorCriticNetworkInputs
+from deep_rl_zoo.networks.value import Agent57NetworkInputs, NguNetworkInputs, RnnDqnNetworkInputs
 
-
-HiddenState = Tuple[torch.Tensor, torch.Tensor]
+HiddenState = tuple[torch.Tensor, torch.Tensor]
 
 
 def apply_egreedy_policy(
@@ -82,7 +82,7 @@ class EpsilonGreedyActor(types_lib.Agent):
         return apply_egreedy_policy(q_t, self._exploration_epsilon, self._random_state)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             'exploration_epsilon': self._exploration_epsilon,
@@ -428,7 +428,7 @@ class Agent57EpsilonGreedyActor(types_lib.Agent):
         return self._episodic_bonus_t * min(max(self._lifelong_bonus_t, 1.0), 5.0)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             'exploration_epsilon': self._exploration_epsilon,
@@ -478,7 +478,7 @@ class PolicyGreedyActor(types_lib.Agent):
         return a_t.cpu().item()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Empty statistics"""
         return {}
 
@@ -553,7 +553,7 @@ class ImpalaGreedyActor(PolicyGreedyActor):
         return a_t.cpu().item()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current actor's statistics as a dictionary."""
         return {}
 

@@ -21,14 +21,16 @@
 """Common ops for discrete-action Policy Gradient functions."""
 
 # Dependency imports
-from typing import NamedTuple, Optional
+from typing import NamedTuple
+
 import torch
 from torch.distributions import Categorical
+
 from deep_rl_zoo import base
 
 
 class EntropyExtra(NamedTuple):
-    entropy: Optional[torch.Tensor]
+    entropy: torch.Tensor | None
 
 
 def value_loss(target: torch.Tensor, predict: torch.Tensor) -> base.LossOutput:

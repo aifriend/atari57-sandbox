@@ -29,15 +29,13 @@ calculations to construct regression targets for these transformed values.
 We also use this to implement different learning algorithms from the literature.
 """
 
-from typing import NamedTuple, Callable, Any
 import functools
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 import torch
 
-from deep_rl_zoo import base
-from deep_rl_zoo import value_learning
-from deep_rl_zoo import multistep
-from deep_rl_zoo import transforms
+from deep_rl_zoo import base, multistep, transforms, value_learning
 
 
 class TxPair(NamedTuple):

@@ -19,30 +19,32 @@
 #
 # ==============================================================================
 """Training loops for Deep RL Zoo."""
-from typing import Iterable, List, Tuple, Text, Mapping, Any
-import itertools
 import collections
-import sys
-import time
-import signal
-import queue
+import itertools
 import math
 import multiprocessing
+import queue
+import signal
+import sys
 import threading
-from absl import logging
+import time
+from collections.abc import Iterable, Mapping
+from typing import Any
+
 import gym
+from absl import logging
 
 # pylint: disable=import-error
 import deep_rl_zoo.trackers as trackers_lib
 import deep_rl_zoo.types as types_lib
-from deep_rl_zoo.log import CsvWriter
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
 from deep_rl_zoo import gym_env
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
+from deep_rl_zoo.log import CsvWriter
 
 
 def run_env_loop(
     agent: types_lib.Agent, env: gym.Env
-) -> Iterable[Tuple[gym.Env, types_lib.TimeStep, types_lib.Agent, types_lib.Action]]:
+) -> Iterable[tuple[gym.Env, types_lib.TimeStep, types_lib.Agent, types_lib.Action]]:
     """Repeatedly alternates step calls on environment and agent.
 
     At time `t`, `t + 1` environment timesteps and `t + 1` agent steps have been
@@ -107,7 +109,7 @@ def run_env_loop(
                 break
 
 
-def run_env_steps(num_steps: int, agent: types_lib.Agent, env: gym.Env, trackers: Iterable[Any]) -> Mapping[Text, float]:
+def run_env_steps(num_steps: int, agent: types_lib.Agent, env: gym.Env, trackers: Iterable[Any]) -> Mapping[str, float]:
     """Run some steps and return the statistics, this could be either training, evaluation, or testing steps.
 
     Args:
@@ -236,8 +238,8 @@ def run_parallel_training_iterations(
     learner_agent: types_lib.Learner,
     eval_agent: types_lib.Agent,
     eval_env: gym.Env,
-    actors: List[types_lib.Agent],
-    actor_envs: List[gym.Env],
+    actors: list[types_lib.Agent],
+    actor_envs: list[gym.Env],
     data_queue: multiprocessing.Queue,
     checkpoint: PyTorchCheckpoint,
     csv_file: str,

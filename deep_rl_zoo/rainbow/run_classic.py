@@ -16,22 +16,18 @@
 From the paper "Rainbow: Combining Improvements in Deep Reinforcement Learning"
 http://arxiv.org/abs/1710.02298.
 """
-from absl import app
-from absl import flags
-from absl import logging
 import numpy as np
 import torch
+from absl import app, flags, logging
+
+from deep_rl_zoo import greedy_actors, gym_env, main_loop
+from deep_rl_zoo import replay as replay_lib
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
 
 # pylint: disable=import-error
 from deep_rl_zoo.networks.value import RainbowDqnMlpNet
 from deep_rl_zoo.rainbow import agent
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
 from deep_rl_zoo.schedule import LinearSchedule
-from deep_rl_zoo import main_loop
-from deep_rl_zoo import gym_env
-from deep_rl_zoo import greedy_actors
-from deep_rl_zoo import replay as replay_lib
-
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string(

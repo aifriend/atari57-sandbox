@@ -19,11 +19,13 @@
 # ==============================================================================
 """Components for statistics and Tensorboard monitoring."""
 
-import timeit
-from pathlib import Path
-import shutil
 import collections
-from typing import Any, Text, Iterable, Mapping, Optional, Tuple, Union
+import shutil
+import timeit
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 from torch.utils.tensorboard import SummaryWriter
 
@@ -83,7 +85,7 @@ class EpisodeTracker:
         self._current_episode_step = 0
         self._current_episode_rewards = []
 
-    def get(self) -> Mapping[str, Union[int, float, None]]:
+    def get(self) -> Mapping[str, int | float | None]:
         """Aggregates statistics and returns as a dictionary.
 
         Here the convention is `episode_return` is set to `current_episode_return`
@@ -133,7 +135,7 @@ class StepRateTracker:
         self._num_steps_since_reset = 0
         self._start = timeit.default_timer()
 
-    def get(self) -> Mapping[Text, float]:
+    def get(self) -> Mapping[str, float]:
         """Returns statistics as a dictionary."""
         duration = timeit.default_timer() - self._start
         if self._num_steps_since_reset > 0:
@@ -230,7 +232,7 @@ class TensorboardAgentStatisticsTracker:
         """Reset statistics."""
         pass
 
-    def get(self) -> Mapping[Text, float]:
+    def get(self) -> Mapping[str, float]:
         """Returns statistics as a dictionary."""
         return {}
 
@@ -270,7 +272,7 @@ class TensorboardScreenshotTracker:
         """Reset statistics."""
         pass
 
-    def get(self) -> Mapping[Text, float]:
+    def get(self) -> Mapping[str, float]:
         """Returns statistics as a dictionary."""
         return {}
 
@@ -309,7 +311,7 @@ class TensorboardLearnerStatisticsTracker:
         self._num_steps_since_reset = 0
         self._start = timeit.default_timer()
 
-    def get(self) -> Mapping[Text, float]:
+    def get(self) -> Mapping[str, float]:
         """Returns statistics as a dictionary."""
         duration = timeit.default_timer() - self._start
         if self._num_steps_since_reset > 0:
@@ -381,7 +383,7 @@ def make_learner_trackers(run_log_dir=None):
 
 def generate_statistics(
     trackers: Iterable[Any],
-    timestep_action_sequence: Iterable[Tuple[Optional[replay_lib.Transition]]],
+    timestep_action_sequence: Iterable[tuple[replay_lib.Transition | None]],
 ) -> Mapping[str, Any]:
     """Generates statistics from a sequence of timestep and actions."""
     # Only reset at the start, not between episodes.

@@ -15,6 +15,7 @@
 """Tests for distributed.py."""
 
 from absl.testing import absltest
+
 from deep_rl_zoo import distributed
 
 

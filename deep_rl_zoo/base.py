@@ -13,7 +13,8 @@
 # limitations under the License.
 # ==============================================================================
 """Utilities for Reinforcement Learning ops."""
-from typing import NamedTuple, Optional, Tuple, Union
+from typing import NamedTuple, Optional
+
 import torch
 import torch.nn.functional as F
 
@@ -23,7 +24,7 @@ class LossOutput(NamedTuple):
     extra: Optional[NamedTuple]
 
 
-def assert_rank_and_dtype(tensor: torch.Tensor, rank: Union[int, Tuple[int]], dtype: Union[torch.dtype, Tuple[torch.dtype]]):
+def assert_rank_and_dtype(tensor: torch.Tensor, rank: int | tuple[int], dtype: torch.dtype | tuple[torch.dtype]):
     """Asserts that the tensor have the correct rank and dtype.
 
     Args:
@@ -39,7 +40,7 @@ def assert_rank_and_dtype(tensor: torch.Tensor, rank: Union[int, Tuple[int]], dt
     assert_dtype(tensor, dtype)
 
 
-def assert_rank(tensor: torch.Tensor, rank: Union[int, Tuple[int]]) -> None:
+def assert_rank(tensor: torch.Tensor, rank: int | tuple[int]) -> None:
     """Asserts that the tensor have the correct rank.
 
     Args:
@@ -64,7 +65,7 @@ def assert_rank(tensor: torch.Tensor, rank: Union[int, Tuple[int]]) -> None:
         )
 
 
-def assert_dtype(tensor: torch.Tensor, dtype: Union[torch.dtype, Tuple[torch.dtype]]) -> None:
+def assert_dtype(tensor: torch.Tensor, dtype: torch.dtype | tuple[torch.dtype]) -> None:
     """Asserts that the tensor have the correct dtype.
 
     Args:

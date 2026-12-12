@@ -27,8 +27,9 @@
 # ==============================================================================
 """gym environment processing components."""
 
-import os
 import datetime
+import os
+
 import numpy as np
 
 # NumPy 2.0 removed np.bool8; gym 0.25.2 (pinned by this repo) still references
@@ -39,12 +40,13 @@ import numpy as np
 if not hasattr(np, "bool8"):
     np.bool8 = np.bool_  # type: ignore[attr-defined]
 
-import cv2
 import logging
-import gym
-from gym.spaces import Box
 from collections import deque
 from pathlib import Path
+
+import cv2
+import gym
+from gym.spaces import Box
 
 # pylint: disable=import-error
 import deep_rl_zoo.types as types_lib
@@ -275,7 +277,7 @@ class FrameStack(gym.Wrapper):
         return LazyFrames(list(self.frames))
 
 
-class LazyFrames(object):
+class LazyFrames:
     """This object ensures that common frames between the observations are only stored once.
     It exists purely to optimize memory usage which can be huge for DQN's 1M frames replay
     buffers.

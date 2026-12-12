@@ -20,12 +20,12 @@
 """Unit tests for `transforms.py`."""
 
 import functools
-from absl.testing import absltest
-from absl.testing import parameterized
-import torch
-import numpy as np
-from deep_rl_zoo import transforms as transforms
 
+import numpy as np
+import torch
+from absl.testing import absltest, parameterized
+
+from deep_rl_zoo import transforms as transforms
 
 TWO_HOT_BINS = 5
 TWO_HOT_SCALARS = [-5.0, -3.0, -1.0, -0.4, 0.0, 0.3, 1.0, 4.5, 10.0]

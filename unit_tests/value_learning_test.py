@@ -20,11 +20,11 @@
 # ============================================================================
 """Tests for value_learning."""
 
-from absl.testing import absltest
-from absl.testing import parameterized
+import numpy as np
 import torch
 import torch.nn.functional as F
-import numpy as np
+from absl.testing import absltest, parameterized
+
 from deep_rl_zoo import value_learning
 
 
@@ -32,7 +32,7 @@ class QLearningTest(absltest.TestCase):
     """Abstract base class for Q learning RL value ops tests."""
 
     def setUp(self):
-        super(QLearningTest, self).setUp()
+        super().setUp()
         self.q_tm1 = torch.tensor([[1, 1, 0], [1, 2, 0]], dtype=torch.float32)
         self.q_t = torch.tensor([[0, 1, 0], [1, 2, 0]], dtype=torch.float32)
         self.a_tm1 = torch.tensor([0, 1], dtype=torch.int64)
@@ -83,7 +83,7 @@ class QLearningTest(absltest.TestCase):
         # Gradients are only defined for q_tm1, not any other input.
         # Bellman residual variants could potentially generate a gradient wrt q_t.
         q_tm1 = torch.autograd.Variable(self.q_tm1, requires_grad=True)
-        grad_q_tm1 = self._manually_calculate_loss_with_autograd(q_tm1)
+        _grad_q_tm1 = self._manually_calculate_loss_with_autograd(q_tm1)
 
         no_grads = [self.q_t.grad, self.r_t.grad, self.a_tm1.grad, self.discount_t.grad]
         self.assertEqual(no_grads, [None for _ in no_grads])
@@ -93,7 +93,7 @@ class DoubleQLearningTest(absltest.TestCase):
     """Abstract base class for DoubleQ learning RL value ops tests."""
 
     def setUp(self):
-        super(DoubleQLearningTest, self).setUp()
+        super().setUp()
         self.q_tm1 = torch.tensor([[1, 1, 0], [1, 2, 0]], dtype=torch.float32)
         self.a_tm1 = torch.tensor([0, 1], dtype=torch.int64)
         self.discount_t = torch.tensor([0, 1], dtype=torch.float32)
@@ -158,7 +158,7 @@ class DoubleQLearningTest(absltest.TestCase):
         # Bellman residual variants could potentially generate a gradient wrt q_t.
 
         q_tm1 = torch.autograd.Variable(self.q_tm1, requires_grad=True)
-        grad_q_tm1 = self._manually_calculate_loss_with_autograd(q_tm1)
+        _grad_q_tm1 = self._manually_calculate_loss_with_autograd(q_tm1)
 
         no_grads = [self.r_t.grad, self.a_tm1.grad, self.discount_t.grad, self.q_t_value.grad, self.q_t_selector.grad]
 
@@ -169,7 +169,7 @@ class CategoricalDistRLTest(absltest.TestCase):
     """Abstract base class for Distributional RL value ops tests."""
 
     def setUp(self):
-        super(CategoricalDistRLTest, self).setUp()
+        super().setUp()
         # Define both state- and action-value transitions here for the different
 
         # learning rules tested in the subclasses.
@@ -245,7 +245,7 @@ class CategoricalDistRLTest(absltest.TestCase):
 
 class CategoricalDistQLearningTest(CategoricalDistRLTest):
     def setUp(self):
-        super(CategoricalDistQLearningTest, self).setUp()
+        super().setUp()
 
         self.inputs = [
             self.atoms_tm1,
@@ -294,7 +294,7 @@ class CategoricalDistQLearningTest(CategoricalDistRLTest):
         # Gradients are only defined for q_tm1, not any other input.
         # Bellman residual variants could potentially generate a gradient wrt q_t.
         logits_q_tm1 = torch.autograd.Variable(self.logits_q_tm1, requires_grad=True)
-        grad_q_tm1 = self._manually_calculate_loss_with_autograd(logits_q_tm1, self.qlearning.extra.target)
+        _grad_q_tm1 = self._manually_calculate_loss_with_autograd(logits_q_tm1, self.qlearning.extra.target)
 
         no_grads = [
             self.logits_q_t.grad,
@@ -309,7 +309,7 @@ class CategoricalDistQLearningTest(CategoricalDistRLTest):
 
 class CategoricalDistDoubleQLearningTest(CategoricalDistRLTest):
     def setUp(self):
-        super(CategoricalDistDoubleQLearningTest, self).setUp()
+        super().setUp()
 
         self.q_t_selector = torch.tensor(
             [[0, 2, 0, 5], [0, 1, 2, 1], [0, 2, 5, 0], [0, 1, 2, 1], [1, 2, 3, 1]], dtype=torch.float32
@@ -367,7 +367,7 @@ class CategoricalDistDoubleQLearningTest(CategoricalDistRLTest):
         # Gradients are only defined for q_tm1, not any other input.
         # Bellman residual variants could potentially generate a gradient wrt q_t.
         logits_q_tm1 = torch.autograd.Variable(self.logits_q_tm1, requires_grad=True)
-        grad_q_tm1 = self._manually_calculate_loss_with_autograd(logits_q_tm1, self.qlearning.extra.target)
+        _grad_q_tm1 = self._manually_calculate_loss_with_autograd(logits_q_tm1, self.qlearning.extra.target)
 
         no_grads = [
             self.logits_q_t.grad,

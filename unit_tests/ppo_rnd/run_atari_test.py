@@ -13,12 +13,13 @@
 # limitations under the License.
 # ============================================================================
 """Tests for PPO-RND."""
-from pathlib import Path
-import shutil
 import multiprocessing
+import shutil
+from pathlib import Path
+
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
+from absl.testing import absltest, flagsaver
+
 from deep_rl_zoo.ppo_rnd import run_atari
 
 FLAGS = flags.FLAGS

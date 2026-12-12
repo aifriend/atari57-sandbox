@@ -19,32 +19,33 @@
 # ==============================================================================
 """Replay components for training agents."""
 
-from typing import Any, NamedTuple, Callable, Generic, Iterable, List, Optional, Sequence, Tuple, TypeVar, Union
 import collections
-import itertools
 import copy
+import itertools
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any, Generic, NamedTuple, TypeVar
+
 import numpy as np
-import torch
 import snappy
+import torch
 
 # pylint: disable=import-error
 import deep_rl_zoo.types as types_lib
 
-
-CompressedArray = Tuple[bytes, Tuple, np.dtype]
+CompressedArray = tuple[bytes, tuple, np.dtype]
 
 # Generic replay structure: Any flat named tuple.
-ReplayStructure = TypeVar('ReplayStructure', bound=Tuple[Any, ...])
+ReplayStructure = TypeVar('ReplayStructure', bound=tuple[Any, ...])
 
 
 class Transition(NamedTuple):
     """A full transition for general use case"""
 
-    s_tm1: Optional[np.ndarray]
-    a_tm1: Optional[int]
-    r_t: Optional[float]
-    s_t: Optional[np.ndarray]
-    done: Optional[bool]
+    s_tm1: np.ndarray | None
+    a_tm1: int | None
+    r_t: float | None
+    s_t: np.ndarray | None
+    done: bool | None
 
 
 TransitionStructure = Transition(s_tm1=None, a_tm1=None, r_t=None, s_t=None, done=None)
@@ -59,8 +60,8 @@ class UniformReplay(Generic[ReplayStructure]):
         structure: ReplayStructure,
         random_state: np.random.RandomState,  # pylint: disable=no-member
         time_major: bool = False,
-        encoder: Optional[Callable[[ReplayStructure], Any]] = None,
-        decoder: Optional[Callable[[Any], ReplayStructure]] = None,
+        encoder: Callable[[ReplayStructure], Any] | None = None,
+        decoder: Callable[[Any], ReplayStructure] | None = None,
     ):
         if capacity <= 0:
             raise ValueError(f'Expect capacity to be a positive integer, got {capacity}')
@@ -80,7 +81,7 @@ class UniformReplay(Generic[ReplayStructure]):
         self._storage[self._num_added % self._capacity] = self._encoder(item)
         self._num_added += 1
 
-    def get(self, indices: Sequence[int]) -> List[ReplayStructure]:
+    def get(self, indices: Sequence[int]) -> list[ReplayStructure]:
         """Retrieves items by indices."""
         return [self._decoder(self._storage[i]) for i in indices]
 
@@ -137,8 +138,8 @@ class PrioritizedReplay:
         random_state: np.random.RandomState,
         normalize_weights: bool = True,
         time_major: bool = False,
-        encoder: Optional[Callable[[ReplayStructure], Any]] = None,
-        decoder: Optional[Callable[[Any], ReplayStructure]] = None,
+        encoder: Callable[[ReplayStructure], Any] | None = None,
+        decoder: Callable[[Any], ReplayStructure] | None = None,
     ):
         if capacity <= 0:
             raise ValueError(f'Expect capacity to be a positive integer, got {capacity}')
@@ -173,7 +174,7 @@ class PrioritizedReplay:
         """Retrieves transitions by indices."""
         return [self._decoder(self._storage[i]) for i in indices]
 
-    def sample(self, size: int) -> Tuple[ReplayStructure, np.ndarray, np.ndarray]:
+    def sample(self, size: int) -> tuple[ReplayStructure, np.ndarray, np.ndarray]:
         """Samples a batch of transitions."""
         if self.size < size:
             raise RuntimeError(f'Replay only have {self.size} samples, got sample size {size}')
@@ -251,7 +252,7 @@ class GradientReplay(Generic[ReplayStructure]):
         # with outer list size num_layers, inner list size maxsize
         self._gradients = [[None] * self._capacity for _ in range(self._num_layers)]
 
-    def add(self, gradients: List[np.ndarray]) -> None:
+    def add(self, gradients: list[np.ndarray]) -> None:
         """Store extracted gradients extract with [param.grad.data.cpu().numpy() for param in net.parameters()]"""
         assert len(gradients) == self._num_layers
 
@@ -261,7 +262,7 @@ class GradientReplay(Generic[ReplayStructure]):
 
         self._num_added += 1
 
-    def sample(self) -> List[np.ndarray]:
+    def sample(self) -> list[np.ndarray]:
         """Aggregate stored gradients by batch size and clear internal state"""
         gradients = []
 
@@ -443,7 +444,7 @@ class Unroll:
         # we will reuse some transitions from last unroll to try to make a 'full length unroll'.
         self._last_unroll = None
 
-    def add(self, transition: Any, done: bool) -> Union[ReplayStructure, None]:
+    def add(self, transition: Any, done: bool) -> ReplayStructure | None:
         """Add new transition into storage."""
         self._storage.append(transition)
 
@@ -453,7 +454,7 @@ class Unroll:
             return self._handle_episode_end()
         return None
 
-    def _pack_unroll_into_single_transition(self) -> Union[ReplayStructure, None]:
+    def _pack_unroll_into_single_transition(self) -> ReplayStructure | None:
         """Return a single transition object with transitions stacked with the unroll structure."""
         if not self.full:
             return None
@@ -469,7 +470,7 @@ class Unroll:
                 self._storage.append(transition)
         return self._stack_unroll(_sequence)
 
-    def _handle_episode_end(self) -> Union[ReplayStructure, None]:
+    def _handle_episode_end(self) -> ReplayStructure | None:
         """Handle episode end, incase no cross episodes, try to build a full unroll if last unroll is available."""
         if self._cross_episode:
             return None
@@ -527,7 +528,7 @@ def np_stack_list_of_transitions(transitions, structure, axis=0):
     return type(structure)(*stacked)
 
 
-def split_structure(input_, structure, prefix_length: int, axis: int = 0) -> Tuple[ReplayStructure]:
+def split_structure(input_, structure, prefix_length: int, axis: int = 0) -> tuple[ReplayStructure]:
     """Splits a structure of np.array along the axis, default 0."""
 
     # Compatibility check.

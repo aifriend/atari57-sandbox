@@ -22,7 +22,8 @@ This agent combines:
 *   TD n-step bootstrap
 """
 import copy
-from typing import Callable
+from collections.abc import Callable
+
 import numpy as np
 import torch
 from torch import nn

@@ -19,8 +19,9 @@
 # ==============================================================================
 """Common types"""
 import abc
+from collections.abc import Iterable, Mapping
+from typing import Any, NamedTuple
 
-from typing import NamedTuple, Text, Mapping, Iterable, Optional, Any
 import numpy as np
 
 Action = int
@@ -29,13 +30,11 @@ Action = int
 class TimeStep(NamedTuple):
     """Environment timestep"""
 
-    observation: Optional[np.ndarray]
-    reward: Optional[float]  # reward from the environment, could be clipped or scaled
-    done: Optional[bool]  # termination mark of a episode, could also be loss-of-life for Atari
-    first: Optional[bool]  # first step of an episode
-    info: Optional[
-        Mapping[Text, Any]
-    ]  # Info dictionary which contains non-clipped/unscaled reward and other information, only used by the trackers
+    observation: np.ndarray | None
+    reward: float | None  # reward from the environment, could be clipped or scaled
+    done: bool | None  # termination mark of a episode, could also be loss-of-life for Atari
+    first: bool | None  # first step of an episode
+    info: Mapping[str, Any] | None  # Info dictionary which contains non-clipped/unscaled reward and other information, only used by the trackers
 
 
 class Agent(abc.ABC):
@@ -57,7 +56,7 @@ class Agent(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
 
 
@@ -68,7 +67,7 @@ class Learner(abc.ABC):
     step_t: int  # learner steps
 
     @abc.abstractmethod
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -85,5 +84,5 @@ class Learner(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""

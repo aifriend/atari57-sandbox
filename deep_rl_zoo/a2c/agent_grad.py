@@ -29,18 +29,19 @@ Synchronous, Deterministic variant of A3C
 https://openai.com/blog/baselines-acktr-a2c/.
 """
 import collections
-from typing import Iterable, List, Mapping, Text
 import multiprocessing
+from collections.abc import Iterable, Mapping
+
 import numpy as np
 import torch
 from torch import nn
 
+import deep_rl_zoo.policy_gradient as rl
+
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-import deep_rl_zoo.policy_gradient as rl
-from deep_rl_zoo import base
-from deep_rl_zoo import distributions
+from deep_rl_zoo import base, distributions
 
 torch.autograd.set_detect_anomaly(True)
 
@@ -254,7 +255,7 @@ class Actor(types_lib.Agent):
         return loss
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             'policy_loss': self._policy_loss_t,
@@ -309,7 +310,7 @@ class Learner(types_lib.Learner):
         self._step_t = -1
         self._update_t = 0
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -347,7 +348,7 @@ class Learner(types_lib.Learner):
 
         self._shared_params['policy_network'] = self.get_policy_state_dict()
 
-    def _update(self, gradients: List[np.ndarray]) -> None:
+    def _update(self, gradients: list[np.ndarray]) -> None:
         # Clear out old gradients
         self._policy_optimizer.zero_grad()
 
@@ -366,7 +367,7 @@ class Learner(types_lib.Learner):
         self._policy_optimizer.step()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],

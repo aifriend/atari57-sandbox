@@ -14,11 +14,12 @@
 # ============================================================================
 """Tests for A2C."""
 import multiprocessing
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
+from absl.testing import absltest, flagsaver
+
 from deep_rl_zoo.a2c import run_classic_grad as run_classic
 
 FLAGS = flags.FLAGS

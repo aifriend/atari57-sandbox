@@ -13,11 +13,12 @@
 # limitations under the License.
 # ============================================================================
 """Tests for QR DQN."""
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
+from absl.testing import absltest, flagsaver
+
 from deep_rl_zoo.qr_dqn import run_classic
 
 FLAGS = flags.FLAGS

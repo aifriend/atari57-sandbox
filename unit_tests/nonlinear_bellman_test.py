@@ -20,11 +20,11 @@
 """Unit tests for `nonlinear_bellman.py`."""
 
 import functools
-from absl.testing import absltest
-from absl.testing import parameterized
-import torch
 
 import numpy as np
+import torch
+from absl.testing import absltest, parameterized
+
 from deep_rl_zoo import nonlinear_bellman
 
 

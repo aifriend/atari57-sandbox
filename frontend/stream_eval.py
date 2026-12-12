@@ -45,21 +45,20 @@ import numpy as np
 if not hasattr(np, "bool8"):
     np.bool8 = np.bool_  # type: ignore[attr-defined]
 
-import torch
-
 import gym
 import gym.logger
+import torch
 
 gym.logger.set_level(40)  # suppress gym deprecation spam
 
-from deep_rl_zoo import gym_env, greedy_actors  # noqa: E402
+from deep_rl_zoo import greedy_actors, gym_env  # noqa: E402
 from deep_rl_zoo.checkpoint import PyTorchCheckpoint  # noqa: E402
+from deep_rl_zoo.networks.policy import RndActorCriticConvNet  # noqa: E402
 from deep_rl_zoo.networks.value import (  # noqa: E402
     DqnConvNet,
     IqnConvNet,
     RainbowDqnConvNet,
 )
-from deep_rl_zoo.networks.policy import RndActorCriticConvNet  # noqa: E402
 
 
 class TimeStep(NamedTuple):
