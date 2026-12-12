@@ -43,6 +43,9 @@ jobs:
           uv venv --python 3.10 .venv
           VIRTUAL_ENV=.venv uv pip install -r requirements.lock
 
+      - name: Ruff
+        run: pipx run ruff==0.17.7 check .
+
       - name: Lint (flake8 + black, config from setup.cfg / pyproject.toml)
         # Non-blocking: the repo has pre-existing findings (2 unused imports,
         # 3 files black would reformat, in deep_rl_zoo/ and frontend/) that are out of scope for this change.
