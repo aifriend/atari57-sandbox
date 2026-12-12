@@ -14,9 +14,7 @@
 # ============================================================================
 """Tests for Actor-Critic."""
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
-from absl.testing import parameterized
+from absl.testing import absltest, flagsaver, parameterized
 
 from deep_rl_zoo.actor_critic import eval_agent
 

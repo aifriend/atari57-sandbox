@@ -15,11 +15,12 @@
 """Networks for curiosity-driven-exploration."""
 
 
+from typing import NamedTuple
+
 import numpy as np
 import torch
-from torch import nn
 import torch.nn.functional as F
-from typing import NamedTuple
+from torch import nn
 
 # pylint: disable=import-error
 from deep_rl_zoo import base

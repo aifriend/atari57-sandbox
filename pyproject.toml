@@ -14,3 +14,5 @@ extend-exclude = ["checkpoints", "runs", "ideas", "references", "screenshots", "
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+# TODO: debt, 29 occurrences. Adding strict= to zip() changes behaviour when lengths differ.
+ignore = ["B905"]

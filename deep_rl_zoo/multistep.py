@@ -20,7 +20,6 @@
 """Common ops for multistep return evaluation."""
 
 import torch
-import numpy as np
 
 from deep_rl_zoo import base
 

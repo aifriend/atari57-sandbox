@@ -13,11 +13,12 @@
 # limitations under the License.
 # ==============================================================================
 """Networks for policy-based learning methods like Actor-Critic and it's variants"""
+from typing import NamedTuple
+
 import numpy as np
 import torch
-from torch import nn
 import torch.nn.functional as F
-from typing import NamedTuple, Optional, Tuple
+from torch import nn
 
 # pylint: disable=import-error
 from deep_rl_zoo.networks import common
@@ -47,7 +48,7 @@ class ImpalaActorCriticNetworkInputs(NamedTuple):
     a_tm1: torch.Tensor
     r_t: torch.Tensor  # reward for (s_tm1, a_tm1), but received at current timestep.
     done: torch.Tensor
-    hidden_s: Optional[Tuple[torch.Tensor]]
+    hidden_s: tuple[torch.Tensor] | None
 
 
 class RndActorCriticNetworkOutputs(NamedTuple):
@@ -171,7 +172,7 @@ class GaussianActorMlpNet(nn.Module):
 
         self.logstd = nn.Parameter(torch.zeros(1, action_dim))
 
-    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor]:
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor]:
         """Given raw state x, predict the action probability distribution
         and state-value."""
         features = self.body(x)
@@ -249,7 +250,7 @@ class ImpalaActorCriticMlpNet(nn.Module):
             nn.Linear(64, 1),
         )
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         shoul call at the beginning of new episode."""
         if self.use_lstm:
@@ -575,7 +576,7 @@ class ImpalaActorCriticConvNet(nn.Module):
         # Things tried so far:
         #   - using two linear layers (with relu activation function) for the model's output heads, the model still act randomly after 4*5 millions frames on Pong.
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         shoul call at the beginning of new episode.
         """

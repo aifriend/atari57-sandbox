@@ -27,7 +27,7 @@ This agent combines:
 *   Noisy networks
 """
 import copy
-from typing import Tuple
+
 import numpy as np
 import torch
 from torch import nn
@@ -221,7 +221,7 @@ class RainbowDqn(types_lib.Agent):
 
         return priorities
 
-    def _calc_loss(self, transitions: replay_lib.Transition) -> Tuple[torch.Tensor, np.ndarray]:
+    def _calc_loss(self, transitions: replay_lib.Transition) -> tuple[torch.Tensor, np.ndarray]:
         """Calculate loss for a given batch of transitions"""
         s_tm1 = torch.from_numpy(transitions.s_tm1).to(device=self._device, dtype=torch.float32)  # [batch_size, state_shape]
         a_tm1 = torch.from_numpy(transitions.a_tm1).to(device=self._device, dtype=torch.int64)  # [batch_size]

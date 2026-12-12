@@ -21,20 +21,20 @@ From the paper "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement
 https://arxiv.org/abs/1801.01290.
 """
 
-from typing import Iterable, Mapping, Tuple, Text
 import copy
 import multiprocessing
+from collections.abc import Iterable, Mapping
+
 import numpy as np
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
 from torch.distributions import Categorical
 
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-from deep_rl_zoo import value_learning
-from deep_rl_zoo import base
+from deep_rl_zoo import base, value_learning
 
 torch.autograd.set_detect_anomaly(True)
 
@@ -132,7 +132,7 @@ class Actor(types_lib.Agent):
             return a_t.cpu().item()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {}
 
@@ -240,7 +240,7 @@ class Learner(types_lib.Learner):
         self._q2_loss_t = np.nan
         self._policy_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -333,7 +333,7 @@ class Learner(types_lib.Learner):
         # For logging only.
         self._policy_loss_t = loss.detach().cpu().item()
 
-    def _calc_q_loss(self, transitions: replay_lib.Transition) -> Tuple[torch.Tensor, torch.Tensor]:
+    def _calc_q_loss(self, transitions: replay_lib.Transition) -> tuple[torch.Tensor, torch.Tensor]:
         s_tm1 = torch.from_numpy(transitions.s_tm1).to(device=self._device, dtype=torch.float32)  # [batch_size, state_shape]
         a_tm1 = torch.from_numpy(transitions.a_tm1).to(device=self._device, dtype=torch.int64)  # [batch_size]
         r_t = torch.from_numpy(transitions.r_t).to(device=self._device, dtype=torch.float32)  # [batch_size]
@@ -380,7 +380,7 @@ class Learner(types_lib.Learner):
 
         return q1_loss, q2_loss
 
-    def _calc_policy_loss(self, transitions: replay_lib.Transition) -> Tuple[torch.Tensor, torch.Tensor]:
+    def _calc_policy_loss(self, transitions: replay_lib.Transition) -> tuple[torch.Tensor, torch.Tensor]:
         """Calculate policy network loss and entropy temperature loss"""
         s_tm1 = torch.from_numpy(transitions.s_tm1).to(device=self._device, dtype=torch.float32)  # [batch_size, state_shape]
 
@@ -432,7 +432,7 @@ class Learner(types_lib.Learner):
         return torch.exp(self._log_ent_coef.detach())
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'discount': self._discount,

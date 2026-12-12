@@ -22,24 +22,25 @@ Code based on a combination of the following sources:
 https://github.com/deepmind/scalable_agent
 https://github.com/facebookresearch/torchbeast
 """
-from typing import Iterable, Mapping, Optional, Tuple, NamedTuple, Text
 import multiprocessing
+from collections.abc import Iterable, Mapping
+from typing import NamedTuple
+
 import numpy as np
 import torch
 from torch import nn
 
-# pylint: disable=import-error
-from deep_rl_zoo import vtrace
-from deep_rl_zoo import base
-from deep_rl_zoo import distributions
-from deep_rl_zoo.networks.policy import ImpalaActorCriticNetworkInputs
+import deep_rl_zoo.policy_gradient as rl
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-import deep_rl_zoo.policy_gradient as rl
+
+# pylint: disable=import-error
+from deep_rl_zoo import base, distributions, vtrace
+from deep_rl_zoo.networks.policy import ImpalaActorCriticNetworkInputs
 
 torch.autograd.set_detect_anomaly(True)
 
-HiddenState = Tuple[torch.Tensor, torch.Tensor]
+HiddenState = tuple[torch.Tensor, torch.Tensor]
 
 
 class ImpalaTransition(NamedTuple):
@@ -51,14 +52,14 @@ class ImpalaTransition(NamedTuple):
     last_action is the last agent the agent took, before in s_t.
     """
 
-    s_t: Optional[np.ndarray]
-    r_t: Optional[float]
-    done: Optional[bool]
-    a_t: Optional[int]
-    logits_t: Optional[np.ndarray]
-    last_action: Optional[int]
-    init_h: Optional[np.ndarray]  # nn.LSTM initial hidden state
-    init_c: Optional[np.ndarray]  # nn.LSTM initial cell state
+    s_t: np.ndarray | None
+    r_t: float | None
+    done: bool | None
+    a_t: int | None
+    logits_t: np.ndarray | None
+    last_action: int | None
+    init_h: np.ndarray | None  # nn.LSTM initial hidden state
+    init_c: np.ndarray | None  # nn.LSTM initial cell state
 
 
 TransitionStructure = ImpalaTransition(
@@ -167,12 +168,12 @@ class Actor(types_lib.Agent):
         self._last_action = 0  # During the first step of a new episode, use 'fake' previous action for network pass
         self._lstm_state = self._policy_network.get_initial_hidden_state(batch_size=1)
 
-    def act(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action, np.ndarray, HiddenState]:
+    def act(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action, np.ndarray, HiddenState]:
         'Given timestep, return an action.'
         return self._choose_action(timestep)
 
     @torch.no_grad()
-    def _choose_action(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action, np.ndarray, HiddenState]:
+    def _choose_action(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action, np.ndarray, HiddenState]:
         """Given timestep, choose action a_t"""
         pi_output = self._policy_network(self._prepare_network_input(timestep))
         logits_t = pi_output.pi_logits
@@ -209,7 +210,7 @@ class Actor(types_lib.Agent):
             self._policy_network.load_state_dict(state_dict)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current actor's statistics as a dictionary."""
         return {}
 
@@ -284,7 +285,7 @@ class Learner(types_lib.Learner):
         self._entropy_loss_t = np.nan
         self._value_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -415,7 +416,7 @@ class Learner(types_lib.Learner):
         return loss
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current learner's statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],

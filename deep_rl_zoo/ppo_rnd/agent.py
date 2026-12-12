@@ -18,21 +18,19 @@ From the paper "Exploration by Random Network Distillation"
 https://arxiv.org/abs/1810.12894
 """
 
-from typing import Mapping, Tuple, Iterable, Text
 import multiprocessing
+from collections.abc import Iterable, Mapping
+
 import numpy as np
 import torch
 from torch import nn
 
+import deep_rl_zoo.policy_gradient as rl
+
 # pylint: disable=import-error
 import deep_rl_zoo.types as types_lib
+from deep_rl_zoo import base, distributions, multistep, normalizer, utils
 from deep_rl_zoo.schedule import LinearSchedule
-import deep_rl_zoo.policy_gradient as rl
-from deep_rl_zoo import distributions
-from deep_rl_zoo import multistep
-from deep_rl_zoo import utils
-from deep_rl_zoo import base
-from deep_rl_zoo import normalizer
 
 torch.autograd.set_detect_anomaly(True)
 
@@ -118,7 +116,7 @@ class Actor(types_lib.Agent):
         self._a_tm1 = None
         self._logprob_a_tm1 = None
 
-    def act(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action]:
+    def act(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action]:
         'Given timestep, return an action.'
         return self._choose_action(timestep)
 
@@ -130,7 +128,7 @@ class Actor(types_lib.Agent):
             self._policy_network.load_state_dict(state_dict)
 
     @torch.no_grad()
-    def _choose_action(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action, float, float, float]:
+    def _choose_action(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action, float, float, float]:
         """Given timestep, choose action a_t"""
         s_t = torch.from_numpy(timestep.observation[None, ...]).to(device=self._device, dtype=torch.float32)
         output = self._policy_network(s_t)
@@ -150,7 +148,7 @@ class Actor(types_lib.Agent):
         )
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {}
 
@@ -262,7 +260,7 @@ class Learner(types_lib.Learner):
         self._entropy_loss_t = np.nan
         self._rnd_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -279,7 +277,7 @@ class Learner(types_lib.Learner):
         """Should be called at the beginning of every iteration."""
         self._storage = []
 
-    def received_item_from_queue(self, unroll_sequences: Iterable[Tuple]) -> None:
+    def received_item_from_queue(self, unroll_sequences: Iterable[tuple]) -> None:
         """Received item send by actors through multiprocessing queue."""
 
         # Unpack list of tuples into separate lists.
@@ -331,7 +329,7 @@ class Learner(types_lib.Learner):
     def init_rnd_obs_stats(self, rnd_obs_list):
         self._normalize_rnd_obs(rnd_obs_list, True)
 
-    def _learn(self) -> Iterable[Mapping[Text, float]]:
+    def _learn(self) -> Iterable[Mapping[str, float]]:
         num_samples = len(self._storage)
 
         # Go over the samples for K epochs
@@ -497,7 +495,7 @@ class Learner(types_lib.Learner):
         v_tp1: Iterable[np.ndarray],
         done_tp1: Iterable[bool],
         discount: float,
-    ) -> Tuple[np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Compute returns, GAE estimated advantages"""
 
         v_t = torch.from_numpy(np.stack(v_t, axis=0)).to(device=self._device, dtype=torch.float32)
@@ -540,7 +538,7 @@ class Learner(types_lib.Learner):
         return self._clip_epsilon(self._step_t)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],

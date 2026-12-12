@@ -14,9 +14,7 @@
 # ============================================================================
 """Tests for R2D2."""
 from absl import flags
-from absl.testing import flagsaver
-from absl.testing import absltest
-from absl.testing import parameterized
+from absl.testing import absltest, flagsaver, parameterized
 
 from deep_rl_zoo.r2d2 import eval_agent
 

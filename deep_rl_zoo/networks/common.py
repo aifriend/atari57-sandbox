@@ -13,17 +13,17 @@
 # limitations under the License.
 # ==============================================================================
 """Common components for network."""
-from typing import Tuple
 import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 
-def calc_conv2d_output(h_w: Tuple, kernel_size: int = 1, stride: int = 1, pad: int = 0, dilation: int = 1) -> Tuple[int, int]:
+def calc_conv2d_output(h_w: tuple, kernel_size: int = 1, stride: int = 1, pad: int = 0, dilation: int = 1) -> tuple[int, int]:
     """Takes a tuple of (h,w) and returns a tuple of (h,w)"""
 
-    if not isinstance(kernel_size, Tuple):
+    if not isinstance(kernel_size, tuple):
         kernel_size = (kernel_size, kernel_size)
 
     h = math.floor(((h_w[0] + (2 * pad) - (dilation * (kernel_size[0] - 1)) - 1) / stride) + 1)

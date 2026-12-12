@@ -21,13 +21,12 @@
 """Unit tests for `policy_gradient.py`."""
 
 # Dependency imports
-from absl.testing import absltest
-from absl.testing import parameterized
 import numpy as np
 import torch
+from absl.testing import absltest, parameterized
 
-from deep_rl_zoo import policy_gradient as policy_gradients
 from deep_rl_zoo import distributions
+from deep_rl_zoo import policy_gradient as policy_gradients
 
 
 class EntropyLossTest(parameterized.TestCase):

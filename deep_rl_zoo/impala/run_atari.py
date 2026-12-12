@@ -16,28 +16,26 @@
 From the paper "IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures"
 https://arxiv.org/abs/1802.01561.
 """
-from absl import app
-from absl import flags
-from absl import logging
 import os
+
+from absl import app, flags, logging
 
 os.environ['OMP_NUM_THREADS'] = '1'
 os.environ['MKL_NUM_THREADS'] = '1'
 
+import copy
 import multiprocessing
+
 import numpy as np
 import torch
-import copy
+
+from deep_rl_zoo import greedy_actors, gym_env, main_loop
+from deep_rl_zoo import replay as replay_lib
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
+from deep_rl_zoo.impala import agent
 
 # pylint: disable=import-error
 from deep_rl_zoo.networks.policy import ImpalaActorCriticConvNet, ImpalaActorCriticNetworkInputs
-from deep_rl_zoo.impala import agent
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
-from deep_rl_zoo import main_loop
-from deep_rl_zoo import gym_env
-from deep_rl_zoo import greedy_actors
-from deep_rl_zoo import replay as replay_lib
-
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string('environment_name', 'Pong', 'Atari name without NoFrameskip and version, like Breakout, Pong, Seaquest.')

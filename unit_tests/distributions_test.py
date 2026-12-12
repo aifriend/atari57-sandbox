@@ -14,11 +14,11 @@
 # ============================================================================
 """Tests for distributions.py."""
 
-from absl.testing import absltest
-from absl.testing import parameterized
+import numpy as np
 import torch
 import torch.nn.functional as F
-import numpy as np
+from absl.testing import absltest, parameterized
+
 from deep_rl_zoo import distributions
 
 

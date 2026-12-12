@@ -27,13 +27,11 @@ by Espeholt, Soyer, Munos et al.
 See https://arxiv.org/abs/1802.01561 for the full paper.
 """
 import collections
-from typing import NamedTuple
 
 import torch
 import torch.nn.functional as F
 
 from deep_rl_zoo import base
-
 
 VTraceFromLogitsReturns = collections.namedtuple(
     'VTraceFromLogitsReturns',

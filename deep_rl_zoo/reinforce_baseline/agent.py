@@ -17,18 +17,18 @@
 From the paper "Policy Gradient Methods for Reinforcement Learning with Function Approximation"
 https://proceedings.neurips.cc/paper/1999/file/464d828b85b0bed98e80ade0a5c43b0f-Paper.pdf.
 """
-from typing import Tuple
 import collections
+
 import numpy as np
 import torch
 from torch import nn
 
+import deep_rl_zoo.policy_gradient as rl
+
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-import deep_rl_zoo.policy_gradient as rl
-from deep_rl_zoo import distributions
-from deep_rl_zoo import base
+from deep_rl_zoo import base, distributions
 
 torch.autograd.set_detect_anomaly(True)
 
@@ -155,7 +155,7 @@ class ReinforceBaseline(types_lib.Agent):
         self._policy_optimizer.step()
         self._update_t += 1
 
-    def _calc_loss(self, transitions: replay_lib.Transition) -> Tuple[torch.Tensor, torch.Tensor]:
+    def _calc_loss(self, transitions: replay_lib.Transition) -> tuple[torch.Tensor, torch.Tensor]:
         """Calculate loss summed over the trajectories of a single episode"""
         s_tm1 = torch.from_numpy(transitions.s_tm1).to(device=self._device, dtype=torch.float32)  # [batch_size, state_shape]
         a_tm1 = torch.from_numpy(transitions.a_tm1).to(device=self._device, dtype=torch.int64)  # [batch_size]

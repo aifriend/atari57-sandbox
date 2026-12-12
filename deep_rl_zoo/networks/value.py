@@ -14,10 +14,11 @@
 # ==============================================================================
 """Networks for value-based learning methods like DQN and it's variants"""
 from itertools import chain
-from typing import NamedTuple, Optional, Tuple
+from typing import NamedTuple
+
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
 
 # pylint: disable=import-error
 from deep_rl_zoo.networks import common
@@ -47,12 +48,12 @@ class RnnDqnNetworkInputs(NamedTuple):
     s_t: torch.Tensor
     a_tm1: torch.Tensor
     r_t: torch.Tensor  # reward for (s_tm1, a_tm1), but received at current timestep.
-    hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
+    hidden_s: tuple[torch.Tensor, torch.Tensor] | None
 
 
 class RnnDqnNetworkOutputs(NamedTuple):
     q_values: torch.Tensor
-    hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
+    hidden_s: tuple[torch.Tensor, torch.Tensor] | None
 
 
 class NguNetworkInputs(NamedTuple):
@@ -63,7 +64,7 @@ class NguNetworkInputs(NamedTuple):
     ext_r_t: torch.Tensor  # extrinsic reward for (s_tm1, a_tm1), but received at current timestep.
     int_r_t: torch.Tensor  # intrinsic reward for (s_tm1)
     policy_index: torch.Tensor  # index for intrinsic reward scale beta and discount
-    hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
+    hidden_s: tuple[torch.Tensor, torch.Tensor] | None
 
 
 class Agent57NetworkInputs(NamedTuple):
@@ -74,15 +75,15 @@ class Agent57NetworkInputs(NamedTuple):
     ext_r_t: torch.Tensor  # extrinsic reward for (s_tm1, a_tm1), but received at current timestep.
     int_r_t: torch.Tensor  # intrinsic reward for (s_tm1)
     policy_index: torch.Tensor  # index for intrinsic reward scale beta and discount
-    ext_hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
-    int_hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
+    ext_hidden_s: tuple[torch.Tensor, torch.Tensor] | None
+    int_hidden_s: tuple[torch.Tensor, torch.Tensor] | None
 
 
 class Agent57NetworkOutputs(NamedTuple):
     ext_q_values: torch.Tensor
     int_q_values: torch.Tensor
-    ext_hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
-    int_hidden_s: Optional[Tuple[torch.Tensor, torch.Tensor]]
+    ext_hidden_s: tuple[torch.Tensor, torch.Tensor] | None
+    int_hidden_s: tuple[torch.Tensor, torch.Tensor] | None
 
 
 # =================================================================
@@ -457,7 +458,7 @@ class DrqnMlpNet(nn.Module):
         q_values = q_values.view(B, T, -1)  # reshape to in the range [B, T, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -556,7 +557,7 @@ class R2d2DqnMlpNet(nn.Module):
         q_values = q_values.view(T, B, -1)  # reshape to in the range [B, T, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -662,7 +663,7 @@ class NguDqnMlpNet(nn.Module):
         q_values = q_values.view(T, B, -1)  # reshape to in the range [B, T, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -1058,7 +1059,7 @@ class DrqnConvNet(nn.Module):
         q_values = q_values.view(B, T, -1)  # reshape to in the range [B, T, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -1156,7 +1157,7 @@ class R2d2DqnConvNet(nn.Module):
         q_values = q_values.view(T, B, -1)  # reshape to in the range [T, B, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -1263,7 +1264,7 @@ class NguDqnConvNet(nn.Module):
         q_values = q_values.view(T, B, -1)  # reshape to in the range [T, B, action_dim]
         return RnnDqnNetworkOutputs(q_values=q_values, hidden_s=hidden_s)
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
         # Shape should be num_layers, batch_size, hidden_size, note lstm expects two hidden states.
@@ -1335,7 +1336,7 @@ class Agent57Conv2dNet(nn.Module):
             int_hidden_s=int_output.hidden_s,
         )
 
-    def get_initial_hidden_state(self, batch_size: int) -> Tuple[torch.Tensor]:
+    def get_initial_hidden_state(self, batch_size: int) -> tuple[torch.Tensor]:
         """Get initial LSTM hidden state, which is all zeros,
         should call at the beginning of new episode, or every training batch"""
 

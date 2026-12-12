@@ -19,29 +19,27 @@ https://arxiv.org/abs/1910.07207.
 From the paper "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor"
 https://arxiv.org/abs/1801.01290.
 """
-from absl import app
-from absl import flags
-from absl import logging
 import os
+
+from absl import app, flags, logging
 
 os.environ['OMP_NUM_THREADS'] = '1'
 os.environ['MKL_NUM_THREADS'] = '1'
 
+import copy
 import multiprocessing
+
 import numpy as np
 import torch
-import copy
+
+from deep_rl_zoo import greedy_actors, gym_env, main_loop
+from deep_rl_zoo import replay as replay_lib
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
+from deep_rl_zoo.networks.policy import ActorMlpNet
 
 # pylint: disable=import-error
 from deep_rl_zoo.networks.value import DqnMlpNet
-from deep_rl_zoo.networks.policy import ActorMlpNet
 from deep_rl_zoo.sac import agent
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
-from deep_rl_zoo import main_loop
-from deep_rl_zoo import gym_env
-from deep_rl_zoo import greedy_actors
-from deep_rl_zoo import replay as replay_lib
-
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string(

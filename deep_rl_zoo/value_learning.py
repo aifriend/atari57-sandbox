@@ -28,17 +28,17 @@ spaces. Actions are assumed to be represented as indices in the range `[0, A)`
 where `A` is the number of distinct actions.
 """
 
-from typing import NamedTuple, Optional
+from typing import NamedTuple
+
 import torch
 import torch.nn.functional as F
 
-from deep_rl_zoo import base
-from deep_rl_zoo import multistep
+from deep_rl_zoo import base, multistep
 
 
 class QExtra(NamedTuple):
-    target: Optional[torch.Tensor]
-    td_error: Optional[torch.Tensor]
+    target: torch.Tensor | None
+    td_error: torch.Tensor | None
 
 
 class DoubleQExtra(NamedTuple):
@@ -48,7 +48,7 @@ class DoubleQExtra(NamedTuple):
 
 
 class Extra(NamedTuple):
-    target: Optional[torch.Tensor]
+    target: torch.Tensor | None
 
 
 def qlearning(

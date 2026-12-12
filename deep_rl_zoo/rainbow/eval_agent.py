@@ -14,18 +14,15 @@
 # ==============================================================================
 """Tests trained Rainbow agent from checkpoint with a e-greedy actor.
 on classic control tasks like CartPole, MountainCar, or LunarLander, and on Atari."""
-from absl import app
-from absl import flags
-from absl import logging
 import numpy as np
 import torch
+from absl import app, flags, logging
+
+from deep_rl_zoo import greedy_actors, gym_env, main_loop
+from deep_rl_zoo.checkpoint import PyTorchCheckpoint
 
 # pylint: disable=import-error
-from deep_rl_zoo.networks.value import RainbowDqnMlpNet, RainbowDqnConvNet
-from deep_rl_zoo import main_loop
-from deep_rl_zoo.checkpoint import PyTorchCheckpoint
-from deep_rl_zoo import gym_env
-from deep_rl_zoo import greedy_actors
+from deep_rl_zoo.networks.value import RainbowDqnConvNet, RainbowDqnMlpNet
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string(

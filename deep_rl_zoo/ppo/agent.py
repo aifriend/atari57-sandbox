@@ -22,29 +22,28 @@ https://arxiv.org/abs/1707.06347.
 """
 # pylint: disable=import-error
 
-from typing import Mapping, Iterable, Tuple, Text, Optional, NamedTuple
 import multiprocessing
+from collections.abc import Iterable, Mapping
+from typing import NamedTuple
+
 import numpy as np
 import torch
 from torch import nn
 
-from deep_rl_zoo.schedule import LinearSchedule
-from deep_rl_zoo import utils
-from deep_rl_zoo import base
-from deep_rl_zoo import distributions
-from deep_rl_zoo import multistep
 import deep_rl_zoo.policy_gradient as rl
 import deep_rl_zoo.types as types_lib
+from deep_rl_zoo import base, distributions, multistep, utils
+from deep_rl_zoo.schedule import LinearSchedule
 
 torch.autograd.set_detect_anomaly(True)
 
 
 class Transition(NamedTuple):
-    s_t: Optional[np.ndarray]
-    a_t: Optional[int]
-    logprob_a_t: Optional[float]
-    returns_t: Optional[float]
-    advantage_t: Optional[float]
+    s_t: np.ndarray | None
+    a_t: int | None
+    logprob_a_t: float | None
+    returns_t: float | None
+    advantage_t: float | None
 
 
 class Actor(types_lib.Agent):
@@ -129,7 +128,7 @@ class Actor(types_lib.Agent):
         self._a_tm1 = None
         self._logprob_a_tm1 = None
 
-    def act(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action]:
+    def act(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action]:
         'Given timestep, return an action.'
         return self._choose_action(timestep)
 
@@ -141,7 +140,7 @@ class Actor(types_lib.Agent):
             self._policy_network.load_state_dict(state_dict)
 
     @torch.no_grad()
-    def _choose_action(self, timestep: types_lib.TimeStep) -> Tuple[types_lib.Action]:
+    def _choose_action(self, timestep: types_lib.TimeStep) -> tuple[types_lib.Action]:
         """Given timestep, choose action a_t"""
         s_t = torch.from_numpy(timestep.observation[None, ...]).to(device=self._device, dtype=torch.float32)
         pi_output = self._policy_network(s_t)
@@ -154,7 +153,7 @@ class Actor(types_lib.Agent):
         return a_t.cpu().item(), logprob_a_t.cpu().item()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {}
 
@@ -238,7 +237,7 @@ class Learner(types_lib.Learner):
         self._value_loss_t = np.nan
         self._entropy_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
         Yields:
             learner statistics if network parameters update occurred, otherwise returns None.
@@ -254,7 +253,7 @@ class Learner(types_lib.Learner):
         """Should be called at the beginning of every iteration."""
         self._storage = []
 
-    def received_item_from_queue(self, unroll_sequences: Iterable[Tuple]) -> None:
+    def received_item_from_queue(self, unroll_sequences: Iterable[tuple]) -> None:
         """Received item send by actors through multiprocessing queue."""
 
         # Unpack list of tuples into separate lists.
@@ -271,7 +270,7 @@ class Learner(types_lib.Learner):
         # To keep things consistent, we move the parameters to CPU
         return {k: v.cpu() for k, v in self._policy_network.state_dict().items()}
 
-    def _learn(self) -> Iterable[Mapping[Text, float]]:
+    def _learn(self) -> Iterable[Mapping[str, float]]:
         num_samples = len(self._storage)
 
         # Go over the samples for K epochs
@@ -408,7 +407,7 @@ class Learner(types_lib.Learner):
         return self._clip_epsilon(self._step_t)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],
@@ -425,7 +424,7 @@ class GaussianActor(Actor):
     """Gaussian PPO actor for continuous action space"""
 
     @torch.no_grad()
-    def _choose_action(self, timestep: types_lib.TimeStep) -> Tuple[np.ndarray]:
+    def _choose_action(self, timestep: types_lib.TimeStep) -> tuple[np.ndarray]:
         """Given timestep, choose action a_t"""
         s_t = torch.from_numpy(timestep.observation[None, ...]).to(device=self._device, dtype=torch.float32)
         pi_mu, pi_sigma = self._policy_network(s_t)
@@ -517,7 +516,7 @@ class GaussianLearner(types_lib.Learner):
         self._value_loss_t = np.nan
         self._entropy_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
         Yields:
             learner statistics if network parameters update occurred, otherwise returns None.
@@ -533,7 +532,7 @@ class GaussianLearner(types_lib.Learner):
         """Should be called at the beginning of every iteration."""
         self._storage = []
 
-    def received_item_from_queue(self, unroll_sequences: Iterable[Tuple]) -> None:
+    def received_item_from_queue(self, unroll_sequences: Iterable[tuple]) -> None:
         """Received item send by actors through multiprocessing queue."""
 
         # Unpack list of tuples into separate lists.
@@ -550,7 +549,7 @@ class GaussianLearner(types_lib.Learner):
         # To keep things consistent, we move the parameters to CPU
         return {k: v.cpu() for k, v in self._policy_network.state_dict().items()}
 
-    def _learn(self) -> Iterable[Mapping[Text, float]]:
+    def _learn(self) -> Iterable[Mapping[str, float]]:
         num_samples = len(self._storage)
 
         # Go over the samples for K epochs
@@ -569,7 +568,7 @@ class GaussianLearner(types_lib.Learner):
 
         del self._storage[:]  # discard old samples after using it
 
-    def _update_policy_network(self, transitions: Iterable[Tuple]) -> None:
+    def _update_policy_network(self, transitions: Iterable[tuple]) -> None:
         self._policy_optimizer.zero_grad()
         loss = self._calc_policy_loss(transitions=transitions)
         loss.backward()
@@ -583,7 +582,7 @@ class GaussianLearner(types_lib.Learner):
 
         self._policy_optimizer.step()
 
-    def _update_value_network(self, transitions: Iterable[Tuple]) -> None:
+    def _update_value_network(self, transitions: Iterable[tuple]) -> None:
         self._critic_optimizer.zero_grad()
         loss = self._calc_value_loss(transitions=transitions)
         loss.backward()
@@ -597,7 +596,7 @@ class GaussianLearner(types_lib.Learner):
 
         self._critic_optimizer.step()
 
-    def _calc_policy_loss(self, transitions: Iterable[Tuple]) -> torch.Tensor:
+    def _calc_policy_loss(self, transitions: Iterable[tuple]) -> torch.Tensor:
         """Calculate loss for a batch transitions"""
         # Unpack list of tuples into separate lists
         s_t, a_t, logprob_a_t, _, advantage_t = map(list, zip(*transitions))
@@ -646,7 +645,7 @@ class GaussianLearner(types_lib.Learner):
 
         return loss
 
-    def _calc_value_loss(self, transitions: Iterable[Tuple]) -> torch.Tensor:
+    def _calc_value_loss(self, transitions: Iterable[tuple]) -> torch.Tensor:
         """Calculate loss for a batch transitions"""
         # Unpack list of tuples into separate lists
         s_t, _, _, returns_t, _ = map(list, zip(*transitions))
@@ -710,7 +709,7 @@ class GaussianLearner(types_lib.Learner):
         return self._clip_epsilon(self._step_t)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],

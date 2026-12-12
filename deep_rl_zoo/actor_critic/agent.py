@@ -18,16 +18,17 @@ From the paper "Actor-Critic Algorithms"
 https://proceedings.neurips.cc/paper/1999/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf.
 """
 import collections
+
 import numpy as np
 import torch
 from torch import nn
 
+import deep_rl_zoo.policy_gradient as rl
+
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-import deep_rl_zoo.policy_gradient as rl
-from deep_rl_zoo import base
-from deep_rl_zoo import distributions
+from deep_rl_zoo import base, distributions
 
 torch.autograd.set_detect_anomaly(True)
 

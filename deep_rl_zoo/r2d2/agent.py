@@ -23,26 +23,24 @@ https://github.com/google-research/seed_rl/blob/66e8890261f09d0355e8bf5f1c5e4196
 This agent supports store hidden state (only first step in a unroll) in replay, and burn in.
 In fact, even if we use burn in, we're still going to store the hidden state (only first step in a unroll) in the replay.
 """
-from typing import Mapping, Optional, Tuple, NamedTuple, Iterable, Text
 import copy
 import multiprocessing
+from collections.abc import Iterable, Mapping
+from typing import NamedTuple
+
 import numpy as np
 import torch
 from torch import nn
 
-
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-from deep_rl_zoo import base
-from deep_rl_zoo import multistep
-from deep_rl_zoo import distributed
-from deep_rl_zoo import transforms
+from deep_rl_zoo import base, distributed, multistep, transforms
 from deep_rl_zoo.networks.value import RnnDqnNetworkInputs
 
 torch.autograd.set_detect_anomaly(True)
 
-HiddenState = Tuple[torch.Tensor, torch.Tensor]
+HiddenState = tuple[torch.Tensor, torch.Tensor]
 
 
 class R2d2Transition(NamedTuple):
@@ -52,14 +50,14 @@ class R2d2Transition(NamedTuple):
     last_action is the last agent the agent took, before in s_t.
     """
 
-    s_t: Optional[np.ndarray]
-    r_t: Optional[float]
-    done: Optional[bool]
-    a_t: Optional[int]
-    q_t: Optional[np.ndarray]  # q values for s_t
-    last_action: Optional[int]
-    init_h: Optional[np.ndarray]  # nn.LSTM initial hidden state
-    init_c: Optional[np.ndarray]  # nn.LSTM initial cell state
+    s_t: np.ndarray | None
+    r_t: float | None
+    done: bool | None
+    a_t: int | None
+    q_t: np.ndarray | None  # q values for s_t
+    last_action: int | None
+    init_h: np.ndarray | None  # nn.LSTM initial hidden state
+    init_c: np.ndarray | None  # nn.LSTM initial cell state
 
 
 TransitionStructure = R2d2Transition(
@@ -91,7 +89,7 @@ def calculate_losses_and_priorities(
     n_step: int,
     eps: float = 0.001,
     eta: float = 0.9,
-) -> Tuple[torch.Tensor, torch.Tensor]:
+) -> tuple[torch.Tensor, torch.Tensor]:
     r"""Calculate loss and priority for given samples.
 
     T is the unrolled length, B the batch size, N is number of actions.
@@ -265,14 +263,14 @@ class Actor(types_lib.Agent):
         self._last_action = self._random_state.randint(0, self._action_dim)  # Initialize a_tm1 randomly
         self._lstm_state = self._network.get_initial_hidden_state(batch_size=1)
 
-    def act(self, timestep: types_lib.TimeStep) -> Tuple[np.ndarray, types_lib.Action, Tuple[torch.Tensor]]:
+    def act(self, timestep: types_lib.TimeStep) -> tuple[np.ndarray, types_lib.Action, tuple[torch.Tensor]]:
         'Given state s_t and done marks, return an action.'
         return self._choose_action(timestep, self._exploration_epsilon)
 
     @torch.no_grad()
     def _choose_action(
         self, timestep: types_lib.TimeStep, epsilon: float
-    ) -> Tuple[np.ndarray, types_lib.Action, Tuple[torch.Tensor]]:
+    ) -> tuple[np.ndarray, types_lib.Action, tuple[torch.Tensor]]:
         """Given state s_t, choose action a_t"""
         pi_output = self._network(self._prepare_network_input(timestep))
         q_t = pi_output.q_values.squeeze()
@@ -315,7 +313,7 @@ class Actor(types_lib.Agent):
             self._network.load_state_dict(state_dict)
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current actor's statistics as a dictionary."""
         return {'exploration_epsilon': self._exploration_epsilon}
 
@@ -407,7 +405,7 @@ class Learner(types_lib.Learner):
         self._target_update_t = 0
         self._loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -485,7 +483,7 @@ class Learner(types_lib.Learner):
         transitions: R2d2Transition,
         hidden_s: HiddenState,
         target_hidden_s: HiddenState,
-    ) -> Tuple[torch.Tensor, np.ndarray]:
+    ) -> tuple[torch.Tensor, np.ndarray]:
         """Calculate loss and priorities for given unroll sequence transitions."""
         s_t = torch.from_numpy(transitions.s_t).to(device=self._device, dtype=torch.float32)  # [T+1, B, state_shape]
         a_t = torch.from_numpy(transitions.a_t).to(device=self._device, dtype=torch.int64)  # [T+1, B]
@@ -531,7 +529,7 @@ class Learner(types_lib.Learner):
     @torch.no_grad()
     def _burn_in_unroll_q_networks(
         self, transitions: R2d2Transition, init_hidden_s: HiddenState
-    ) -> Tuple[HiddenState, HiddenState]:
+    ) -> tuple[HiddenState, HiddenState]:
         """Unroll both online and target q networks to generate hidden states for LSTM."""
         s_t = torch.from_numpy(transitions.s_t).to(device=self._device, dtype=torch.float32)  # [burn_in, B, state_shape]
         last_action = torch.from_numpy(transitions.last_action).to(device=self._device, dtype=torch.int64)  # [burn_in, B]
@@ -577,7 +575,7 @@ class Learner(types_lib.Learner):
         self._target_update_t += 1
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._optimizer.param_groups[0]['lr'],

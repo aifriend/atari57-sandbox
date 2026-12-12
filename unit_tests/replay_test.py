@@ -18,17 +18,16 @@
 #
 # ============================================================================
 """Tests for replay.py."""
-from absl.testing import absltest
-from absl.testing import parameterized
 import collections
 import itertools
+from typing import NamedTuple
+
 import numpy as np
-from typing import NamedTuple, Any, Mapping, Sequence, Text
 import torch
+from absl.testing import absltest, parameterized
 
 from deep_rl_zoo import replay as replay_lib
 from deep_rl_zoo import types as types_lib
-
 
 Pair = collections.namedtuple('Pair', ['a', 'b'])
 ReplayStructure = collections.namedtuple('ReplayStructure', ['value'])
@@ -148,11 +147,11 @@ class NStepTransitionAccumulatorTest(absltest.TestCase):
     def test_all_remaining_transitions_yielded_when_timestep_is_last(self):
         f = 'first'
         m = 'mid'
-        l = 'last'
+        lst = 'last'
 
         n = 3
         accumulator = replay_lib.NStepTransitionAccumulator(n, self.discount)
-        step_types = [f, m, m, m, m, m, l, f, m, m, m, m, f, m]
+        step_types = [f, m, m, m, m, m, lst, f, m, m, m, m, f, m]
         num_timesteps = len(step_types)
         states = list(range(num_timesteps))
         rewards = np.ones(num_timesteps)
@@ -165,7 +164,7 @@ class NStepTransitionAccumulatorTest(absltest.TestCase):
                 reward=rewards[i],
                 info=None,
                 first=step_types[i] == f,
-                done=step_types[i] == l,
+                done=step_types[i] == lst,
             )
             accumulator_output.append(list(accumulator.step(timestep, actions[i])))
 
@@ -191,11 +190,11 @@ class NStepTransitionAccumulatorTest(absltest.TestCase):
     def test_transitions_returned_if_episode_length_less_than_n(self):
         f = 'first'
         m = 'mid'
-        l = 'last'
+        lst = 'last'
 
         n = 4
         accumulator = replay_lib.NStepTransitionAccumulator(n, self.discount)
-        step_types = [f, m, l]
+        step_types = [f, m, lst]
         num_timesteps = len(step_types)
         states = list(range(num_timesteps))
         rewards = np.ones(num_timesteps)
@@ -208,7 +207,7 @@ class NStepTransitionAccumulatorTest(absltest.TestCase):
                 reward=rewards[i],
                 info=None,
                 first=step_types[i] == f,
-                done=step_types[i] == l,
+                done=step_types[i] == lst,
             )
             accumulator_output.append(list(accumulator.step(timestep, actions[i])))
         output_lengths = [len(output) for output in accumulator_output]

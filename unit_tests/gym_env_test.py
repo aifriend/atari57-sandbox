@@ -14,10 +14,10 @@
 # ============================================================================
 """Tests for gym_env.py."""
 
-from absl.testing import absltest
-from absl.testing import parameterized
-import numpy as np
 import gym
+import numpy as np
+from absl.testing import absltest, parameterized
+
 from deep_rl_zoo import gym_env
 
 

@@ -29,18 +29,19 @@ https://openai.com/blog/baselines-acktr-a2c/.
 
 """
 
-from typing import Iterable, Mapping, Text
 import multiprocessing
+from collections.abc import Iterable, Mapping
+
 import numpy as np
 import torch
 from torch import nn
 
+import deep_rl_zoo.policy_gradient as rl
+
 # pylint: disable=import-error
 import deep_rl_zoo.replay as replay_lib
 import deep_rl_zoo.types as types_lib
-import deep_rl_zoo.policy_gradient as rl
-from deep_rl_zoo import base
-from deep_rl_zoo import distributions
+from deep_rl_zoo import base, distributions
 
 torch.autograd.set_detect_anomaly(True)
 
@@ -129,7 +130,7 @@ class Actor(types_lib.Agent):
         return a_t.cpu().item()
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {}
 
@@ -204,7 +205,7 @@ class Learner(types_lib.Learner):
         self._value_loss_t = np.nan
         self._entropy_loss_t = np.nan
 
-    def step(self) -> Iterable[Mapping[Text, float]]:
+    def step(self) -> Iterable[Mapping[str, float]]:
         """Increment learner step, and potentially do a update when called.
 
         Yields:
@@ -310,7 +311,7 @@ class Learner(types_lib.Learner):
         return loss
 
     @property
-    def statistics(self) -> Mapping[Text, float]:
+    def statistics(self) -> Mapping[str, float]:
         """Returns current agent statistics as a dictionary."""
         return {
             # 'learning_rate': self._policy_optimizer.param_groups[0]['lr'],

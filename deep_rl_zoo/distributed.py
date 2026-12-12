@@ -13,12 +13,12 @@
 # limitations under the License.
 # ==============================================================================
 """Functions for distributed training."""
-from typing import List, Tuple
+
 import numpy as np
 import torch
 
 
-def get_actor_exploration_epsilon(n: int) -> List[float]:
+def get_actor_exploration_epsilon(n: int) -> list[float]:
     """Returns exploration epsilon for actor. This follows the Ape-x, R2D2 papers.
 
     Example for 4 actors: [0.4, 0.04715560318259695, 0.005559127278786369, 0.0006553600000000003]
@@ -86,7 +86,7 @@ def get_ngu_policy_betas_and_discounts(
     beta: float = 0.3,
     gamma_min: float = 0.99,
     gamma_max: float = 0.997,
-) -> Tuple[List[float], List[float]]:
+) -> tuple[list[float], list[float]]:
     """Returns intrinsic reward scale beta index, reward scale beta, discount gamma, and e-greedy exploration epsilon.
     This is used in Never Give Up and Agent57.
 
